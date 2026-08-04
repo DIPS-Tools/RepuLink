@@ -63,7 +63,7 @@ def _register_remote_user(
         "last_name": last_name,
         "username": username,
         "type": "consumer",
-        "username_email": email,
+        "email": email,
         "password": password,
         "organization": organization,
         "incorporation": incorporation,
@@ -84,7 +84,7 @@ def _register_remote_user(
 def _create_shadow_user(session: SessionDep, remote_user: dict[str, Any], full_name: str | None) -> User:
     user = User(
         id=uuid.uuid4(),
-        email=remote_user["username_email"],
+        email=remote_user["email"],
         full_name=full_name,
         keycloak_sub=remote_user.get("keycloak_sub"),
         hashed_password=None,
@@ -164,7 +164,7 @@ def search_users_endpoint(
                 add(
                     crud.get_or_create_shadow_user(
                         session=session,
-                        email=remote_user.get("username_email", query),
+                        email=remote_user.get("email", query),
                         full_name=remote_user.get("name"),
                         keycloak_sub=remote_user.get("keycloak_sub"),
                     )
@@ -242,7 +242,7 @@ def update_password_me(
             status_code=400, detail="New password cannot be the same as the current one"
         )
     user_management_client.update_password(
-        bearer_token=token, username_email=current_user.email, new_password=body.new_password
+        bearer_token=token, email=current_user.email, new_password=body.new_password
     )
     return Message(message="Password updated successfully")
 
@@ -285,7 +285,7 @@ def update_profile_details_me(
     if not fields:
         raise HTTPException(status_code=400, detail="No fields to update")
     user_management_client.update_user_details(
-        bearer_token=token, username_email=current_user.email, fields=fields
+        bearer_token=token, email=current_user.email, fields=fields
     )
     return _fetch_profile_details(current_user.email, token)
 

@@ -56,7 +56,7 @@ def get_user_details(*, user_email: str, bearer_token: str | None = None) -> dic
 
 
 def update_user_details(
-    *, bearer_token: str, username_email: str, fields: dict[str, Any]
+    *, bearer_token: str, email: str, fields: dict[str, Any]
 ) -> dict[str, Any]:
     """Update a user's own profile details (organization, address, etc., set at
     signup), identified by the caller's Keycloak bearer token. Only non-null
@@ -65,7 +65,7 @@ def update_user_details(
     try:
         response = httpx.put(
             url,
-            params={"user_email": username_email},
+            params={"user_email": email},
             json=fields,
             headers={"Authorization": f"Bearer {bearer_token}"},
             timeout=15.0,
@@ -81,13 +81,13 @@ def update_user_details(
     return response.json()
 
 
-def update_password(*, bearer_token: str, username_email: str, new_password: str) -> dict[str, Any]:
+def update_password(*, bearer_token: str, email: str, new_password: str) -> dict[str, Any]:
     """Reset a user's own password, identified by the caller's Keycloak bearer token."""
     url = f"{settings.USER_MANAGEMENT_API_URL}/user/update-password"
     try:
         response = httpx.put(
             url,
-            json={"username_email": username_email, "password": new_password},
+            json={"email": email, "password": new_password},
             headers={"Authorization": f"Bearer {bearer_token}"},
             timeout=15.0,
         )
